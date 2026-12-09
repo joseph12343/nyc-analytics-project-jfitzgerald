@@ -32,7 +32,7 @@ fact_311 AS (
         ON CAST(s.created_date AS DATE) = d.full_date
     LEFT JOIN dim_location AS l
         ON s.borough = l.borough
-        AND CAST(s.incident_zip AS STRING) = CAST(l.zip AS STRING)
+        AND CAST(s.zip AS STRING) = CAST(l.zip AS STRING)
     LEFT JOIN dim_complaint_type AS c
         ON s.complaint_type = c.complaint_type
 )
