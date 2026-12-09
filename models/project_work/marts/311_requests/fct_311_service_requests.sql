@@ -1,5 +1,5 @@
 -- Fact table for NYC DOT 311 service requests
--- Grain: one row per 311 service request.
+-- Grain: one row per 311 service request record.
 
 WITH stg_311 AS (
     SELECT * FROM {{ ref('stg_nyc_311_dot') }}
@@ -19,7 +19,9 @@ dim_complaint_type AS (
 
 fact_311 AS (
     SELECT
-        s.unique_key,
+        ROW_NUMBER() OVER (
+            ORDER BY s.created_date, s.borough, s.zip, s.complaint_type
+        ) AS request_id,
         COALESCE(d.date_key, '-1') AS created_date_key,
         COALESCE(l.location_key, '-1') AS location_key,
         COALESCE(c.complaint_type_key, '-1') AS complaint_type_key,
