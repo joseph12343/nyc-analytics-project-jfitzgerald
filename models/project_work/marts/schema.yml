@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Conformed date dimension shared across 311 requests and NYPD complaints."
+    columns:
+      - name: date_key
+        description: "Primary surrogate key for each date (with '-1' for unknown)."
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_location
+    description: "Conformed location dimension (borough and zip) shared across both marts."
+    columns:
+      - name: location_key
+        description: "Primary surrogate key for each location (with '-1' for unknown)."
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_complaint_type
+    description: "Complaint type dimension for NYC DOT 311 service requests."
+    columns:
+      - name: complaint_type_key
+        description: "Primary surrogate key for each 311 complaint type."
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_offense_law
+    description: "Offense and law severity dimension for NYPD complaints."
+    columns:
+      - name: offense_law_key
+        description: "Primary surrogate key for each crime type and severity pair."
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_311_service_requests
+    description: "Fact table with one row per NYC DOT 311 service request."
+    columns:
+      - name: request_id
+        description: "Primary key uniquely identifying each 311 service request row."
+        tests:
+          - unique
+          - not_null
+      - name: created_date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: location_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: complaint_type_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_complaint_type')
+                field: complaint_type_key
+
+  - name: fct_nypd_complaints
+    description: "Fact table with one row per NYPD complaint."
+    columns:
+      - name: complaint_id
+        description: "Primary key uniquely identifying each NYPD complaint."
+        tests:
+          - unique
+          - not_null
+      - name: incident_date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: location_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: offense_law_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_offense_law')
+                field: offense_law_key
