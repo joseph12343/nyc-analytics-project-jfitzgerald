@@ -29,8 +29,8 @@ fact_311 AS (
         COALESCE(d.date_key, '-1') AS created_date_key,
         COALESCE(
             t.time_key,
-            CAST(EXTRACT(HOUR FROM CAST(s.created_date AS DATETIME)) AS STRING),
-            '-1'
+            EXTRACT(HOUR FROM CAST(s.created_date AS DATETIME)),
+            -1
         ) AS time_key,
         COALESCE(l.location_key, '-1') AS location_key,
         COALESCE(c.complaint_type_key, '-1') AS complaint_type_key,
@@ -42,7 +42,7 @@ fact_311 AS (
     LEFT JOIN dim_date AS d
         ON CAST(s.created_date AS DATE) = d.full_date
     LEFT JOIN dim_time AS t
-        ON SAFE_CAST(EXTRACT(HOUR FROM CAST(s.created_date AS DATETIME)) AS INT64) = t.hour_24
+        ON EXTRACT(HOUR FROM CAST(s.created_date AS DATETIME)) = t.hour_24
     LEFT JOIN dim_location AS l
         ON s.borough = l.borough
         AND CAST(s.zip AS STRING) = CAST(l.zip AS STRING)

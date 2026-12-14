@@ -25,10 +25,7 @@ fact_nypd AS (
     SELECT
         s.complaint_id,
         COALESCE(d.date_key, '-1') AS incident_date_key,
-        COALESCE(
-            CAST(t.time_key AS STRING),
-            '-1'
-        ) AS time_key,
+        COALESCE(t.time_key, -1) AS time_key,
         COALESCE(l.location_key, '-1') AS location_key,
         COALESCE(o.offense_law_key, '-1') AS offense_law_key,
         s.incident_date,
