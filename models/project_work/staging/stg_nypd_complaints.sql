@@ -12,6 +12,7 @@ cleaned AS (
 
        -- Date/Time (handles both TIMESTAMP/DATE columns and ISO timestamp strings)
        DATE(SAFE_CAST(cmplnt_fr_dt AS TIMESTAMP)) AS incident_date,
+       CAST(cmplnt_fr_tm AS STRING) AS incident_time,
        DATE(SAFE_CAST(rpt_dt AS TIMESTAMP)) AS reported_date,
 
        -- Crime details
